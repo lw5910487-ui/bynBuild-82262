@@ -1,0 +1,20 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.joulmasaha.students'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.joulmasaha.students'
+        minSdk 23
+        targetSdk 35
+        versionCode 1
+        versionName '1.0.0'
+        // Replace this URL with the deployed URL of the React/Vite app.
+        buildConfigField 'String', 'WEB_APP_URL', '\"https://example.com\"'
+    }
+
+    buildFeatures { buildConfig true }
+}
