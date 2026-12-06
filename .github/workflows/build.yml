@@ -27,12 +27,13 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
         with:
-          # Avoid the obsolete legacy "tools" package requested by the action default.
-          packages: |
-            platform-tools
-            platforms;android-35
-            build-tools;35.0.0
+          # Let the action install no extra packages; install each SDK package below.
+          packages: ''
           accept-android-sdk-licenses: true
+
+      - name: Install required Android SDK packages
+        run: |
+          sdkmanager --install "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
       - name: Install project dependencies
         run: npm ci
