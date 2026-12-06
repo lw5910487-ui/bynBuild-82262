@@ -1,0 +1,6 @@
+{
+  "appId": "com.studentaffairs.app",
+  "appName": "إدارة شؤون الطلاب",
+  "webDir": "dist/public",
+  "bundledWebRuntime": false
+}

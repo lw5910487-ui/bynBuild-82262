@@ -1,4 +1,4 @@
-name: Build Smart Attendance Android APK
+name: Build Student Affairs Android APK
 
 on:
   push:
@@ -12,68 +12,44 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "17"
 
-      - name: Set up Flutter
-        uses: subosito/flutter-action@v2
-        with:
-          flutter-version: "3.27.2"
-          channel: "stable"
-          cache: true
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
 
-      - name: Generate Android platform files
-        run: |
-          flutter create --platforms=android .
-          rm -rf test
+      - name: Install project dependencies
+        run: npm ci
 
-      - name: Configure Android permissions and build settings
-        run: |
-          python3 - <<'EOF'
-          from pathlib import Path
+      - name: Install Capacitor Android tools
+        run: npm install --no-save @capacitor/core @capacitor/cli @capacitor/android
 
-          manifest = Path("android/app/src/main/AndroidManifest.xml")
-          content = manifest.read_text(encoding="utf-8")
-          if "android.permission.INTERNET" not in content:
-              content = content.replace(
-                  "<application",
-                  '<uses-permission android:name="android.permission.INTERNET" />\n    <application',
-                  1,
-              )
-          content = content.replace(
-              'android:label="smart_attendance_platform"',
-              'android:label="منصة المواظبة الذكية"',
-          )
-          manifest.write_text(content, encoding="utf-8")
+      - name: Build web application
+        run: npm run build
 
-          gradle_file = Path("android/app/build.gradle")
-          if gradle_file.exists():
-              g = gradle_file.read_text(encoding="utf-8")
-              g = g.replace("compileSdk = flutter.compileSdkVersion", "compileSdk = 35")
-              g = g.replace("targetSdk = flutter.targetSdkVersion", "targetSdk = 35")
-              g = g.replace("minSdk = flutter.minSdkVersion", "minSdk = 21")
-              gradle_file.write_text(g, encoding="utf-8")
+      - name: Generate Android project
+        run: npx cap add android
 
-          gradle_kts = Path("android/app/build.gradle.kts")
-          if gradle_kts.exists():
-              g = gradle_kts.read_text(encoding="utf-8")
-              g = g.replace("compileSdk = flutter.compileSdkVersion", "compileSdk = 35")
-              g = g.replace("targetSdk = flutter.targetSdkVersion", "targetSdk = 35")
-              g = g.replace("minSdk = flutter.minSdkVersion", "minSdk = 21")
-              gradle_kts.write_text(g, encoding="utf-8")
-          EOF
-
-      - name: Install dependencies
-        run: flutter pub get
+      - name: Sync web app into Android project
+        run: npx cap sync android
 
       - name: Build APK
-        run: flutter build apk --release
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
 
-      - name: Upload APK artifact
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: smart-attendance-platform-apk
-          path: build/app/outputs/flutter-apk/app-release.apk
+          name: student-affairs-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
